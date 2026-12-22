@@ -1,6 +1,9 @@
 package com.hotel_booking_application.repository;
 
 import com.hotel_booking_application.entity.Booking;
+import com.hotel_booking_application.enums.BookingStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,7 +28,19 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
         boolean existsOverlappingBooking(@Param("roomId") Long roomId,
                                          @Param("checkIn") LocalDate checkIn,
                                          @Param("checkOut") LocalDate checkOut);
+
+
+
+    @Query("""
+        SELECT b FROM Booking b
+        WHERE (:status IS NULL OR b.status = :status)
+        AND (:name IS NULL OR LOWER(b.guest.fullName) LIKE LOWER(CONCAT('%', :name, '%')))
+        """)
+    Page<Booking> searchBookings(@Param("status") BookingStatus status,
+                                 @Param("name") String name,
+                                 Pageable pageable);
     }
+
 
 
 

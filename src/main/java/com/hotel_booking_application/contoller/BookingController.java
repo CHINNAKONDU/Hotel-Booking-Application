@@ -2,10 +2,13 @@ package com.hotel_booking_application.contoller;
 
 import com.hotel_booking_application.dto.BookingRequest;
 import com.hotel_booking_application.dto.BookingResponse;
-import com.hotel_booking_application.entity.Guest;
+import com.hotel_booking_application.enums.BookingStatus;
 import com.hotel_booking_application.service.BookingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +24,6 @@ public class BookingController {
     @PostMapping("/create")
     public ResponseEntity<BookingResponse> createBooking(@Valid @RequestBody BookingRequest bookingRequest) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.createdBooking(bookingRequest));
-
     }
 
     @GetMapping("/get/All")
@@ -34,11 +36,6 @@ public class BookingController {
         return ResponseEntity.ok(bookingService.getById(id));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Guest> getBookingById(@PathVariable Long id) {
-        return ResponseEntity.ok(bookingService.findRoom(id));
-    }
-
     @PutMapping("/{id}/check-in")
     public ResponseEntity<BookingResponse> checkIn(@PathVariable Long id) {
         return ResponseEntity.ok(bookingService.guestCheckIn(id));
@@ -48,8 +45,16 @@ public class BookingController {
     public ResponseEntity<BookingResponse> checkOut(@PathVariable Long id) {
         return ResponseEntity.ok(bookingService.guestCheckOut(id));
     }
+
     @PutMapping("/{id}/cancel")
     public ResponseEntity<BookingResponse> cancel(@PathVariable Long id) {
         return ResponseEntity.ok(bookingService.guestBookingCancel(id));
+    }
+    @GetMapping("/search")
+    public Page<BookingResponse> searchBookings(
+            @RequestParam(required = false) BookingStatus status,
+            @RequestParam(required = false) String name,
+            @PageableDefault(size = 5, sort = "id") Pageable pageable) {
+        return bookingService.searchBookings(status, name, pageable);
     }
 }

@@ -31,8 +31,10 @@ public class Payment {
     private PaymentStatus paymentStatus;
 
 
-    @OneToOne(fetch =FetchType.LAZY, optional = false)
-    @JoinColumn(name = "booking-id",nullable = false)
+
+
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "booking_id", nullable = false, unique = true)
     private Booking booking;
 
     @Column(nullable = false, precision = 10, scale = 2)

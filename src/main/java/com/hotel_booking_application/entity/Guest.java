@@ -1,7 +1,6 @@
 package com.hotel_booking_application.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Entity
@@ -31,5 +30,5 @@ public class Guest {
 
     private String idProofNumber;
 
-
+    private String ownerEmail;
 }

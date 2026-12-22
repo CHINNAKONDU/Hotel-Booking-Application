@@ -3,14 +3,18 @@ package com.hotel_booking_application.service;
 import com.hotel_booking_application.dto.RoomRequest;
 import com.hotel_booking_application.dto.RoomResponse;
 import com.hotel_booking_application.entity.Room;
+import com.hotel_booking_application.enums.RoomType;
 import com.hotel_booking_application.exception.DuplicateResourceException;
 import com.hotel_booking_application.exception.InvalidBookingException;
 import com.hotel_booking_application.exception.ResourceNotFoundException;
 import com.hotel_booking_application.repository.RoomRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -89,6 +93,12 @@ public List<RoomResponse> getAllRooms(){
     public Room findRoom(Long id) {
         return roomRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found with id: " + id));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RoomResponse> searchRooms(RoomType type, BigDecimal maxPrice, Pageable pageable) {
+        return roomRepository.searchRooms(type, maxPrice, pageable)
+                .map(RoomResponse::from);
     }
 
 
